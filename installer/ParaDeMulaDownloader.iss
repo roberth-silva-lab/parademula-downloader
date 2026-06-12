@@ -1,5 +1,5 @@
 #define MyAppName "ParaDeMula Downloader"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "2.0.0"
 #define MyAppPublisher "Robert H Silva Lab"
 #define MyAppURL "https://github.com/roberth-silva-lab/parademula-downloader"
 #define MyAppExeName "ParaDeMula Downloader.exe"
@@ -20,12 +20,15 @@ DisableProgramGroupPage=yes
 LicenseFile=
 PrivilegesRequired=lowest
 OutputDir=..\release
-OutputBaseFilename=ParaDeMulaDownloader-Setup
+OutputBaseFilename=ParaDeMulaDownloader-Setup-{#MyAppVersion}
 SetupIconFile={#MyIconFile}
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
 UninstallDisplayIcon={app}\{#MyAppExeName}
+CloseApplications=yes
+RestartApplications=no
+UsedUserAreasWarning=no
 
 [Languages]
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
@@ -35,6 +38,12 @@ Name: "desktopicon"; Description: "Criar atalho na area de trabalho"; GroupDescr
 
 [Files]
 Source: "{#MyBuildDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Dirs]
+Name: "{app}\downloads"; Permissions: users-modify
+Name: "{app}\downloads\audios"; Permissions: users-modify
+Name: "{app}\downloads\videos"; Permissions: users-modify
+Name: "{app}\downloads\convertidos_mp3"; Permissions: users-modify
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"

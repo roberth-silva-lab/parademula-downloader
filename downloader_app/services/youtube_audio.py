@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 from yt_dlp import YoutubeDL
 
-from downloader_app.models import ConversionRequest, DownloadRequest, ProgressUpdate
+from downloader_app.models import ConversionRequest, DownloadRequest, ProgressUpdate, SearchResult
 
 
 class MediaService:
@@ -108,6 +108,89 @@ class MediaService:
                 return browser_name
         return None
 
+    def _entry_url(self, entry: dict[str, Any]) -> str:
+        raw_url = str(entry.get("webpage_url") or entry.get("url") or "").strip()
+        if raw_url.startswith("http://") or raw_url.startswith("https://"):
+            return self._normalize_url(raw_url)
+
+        video_id = str(entry.get("id") or raw_url).strip()
+        if video_id:
+            return f"https://www.youtube.com/watch?v={video_id}"
+        return ""
+
+    def _entry_thumbnail(self, entry: dict[str, Any]) -> str:
+        thumbnail = str(entry.get("thumbnail") or "").strip()
+        if thumbnail:
+            return thumbnail
+
+        thumbnails = entry.get("thumbnails") or []
+        if isinstance(thumbnails, list):
+            for item in reversed(thumbnails):
+                if isinstance(item, dict):
+                    url = str(item.get("url") or "").strip()
+                    if url:
+                        return url
+        return ""
+
+    def search_youtube(self, query: str, limit: int = 10) -> tuple[SearchResult, ...]:
+        clean_query = query.strip()
+        if len(clean_query) < 2:
+            return ()
+
+        ydl_opts: dict[str, Any] = {
+            "quiet": True,
+            "no_warnings": True,
+            "extract_flat": "in_playlist",
+            "skip_download": True,
+            "noplaylist": True,
+            "default_search": "ytsearch",
+            "http_headers": {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36",
+                "Referer": "https://www.youtube.com/",
+            },
+            "extractor_args": {
+                "youtube": {
+                    "player_client": ["android", "web"],
+                }
+            },
+        }
+
+        with YoutubeDL(ydl_opts) as ydl:
+            data = ydl.extract_info(f"ytsearch{limit}:{clean_query}", download=False)
+
+        entries = data.get("entries", []) if isinstance(data, dict) else []
+        results: list[SearchResult] = []
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+
+            url = self._entry_url(entry)
+            title = self._clean_message(entry.get("title") or "Sem titulo")
+            if not url or not title:
+                continue
+
+            duration = entry.get("duration")
+            if not isinstance(duration, int):
+                duration = None
+
+            channel = self._clean_message(
+                entry.get("channel")
+                or entry.get("uploader")
+                or entry.get("creator")
+                or ""
+            )
+            results.append(
+                SearchResult(
+                    title=title,
+                    url=url,
+                    channel=channel,
+                    duration_seconds=duration,
+                    thumbnail_url=self._entry_thumbnail(entry),
+                )
+            )
+
+        return tuple(results)
+
     def _send_status(
         self,
         msg: str,
@@ -182,7 +265,6 @@ class MediaService:
                 {"key": "FFmpegMetadata"},
             ]
             merge_output_format = output_format
-            embed_thumbnail = False
         else:
             format_selector = "bestaudio[ext=m4a]/bestaudio[acodec^=opus]/bestaudio/best"
             postprocessors = [
@@ -193,15 +275,14 @@ class MediaService:
                 }
             ]
             merge_output_format = None
-            embed_thumbnail = True
 
         opts: dict[str, Any] = {
             "format": format_selector,
             "outtmpl": output_template,
             "postprocessors": postprocessors,
             "merge_output_format": merge_output_format,
-            "writethumbnail": True,
-            "embedthumbnail": embed_thumbnail,
+            "writethumbnail": False,
+            "embedthumbnail": False,
             "addmetadata": True,
             "http_headers": {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36",

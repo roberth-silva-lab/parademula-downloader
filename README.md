@@ -6,123 +6,148 @@
 ![FFmpeg](https://img.shields.io/badge/Conversao-FFmpeg-007808?logo=ffmpeg&logoColor=white)
 ![Windows](https://img.shields.io/badge/Sistema-Windows-0078D6?logo=windows&logoColor=white)
 
-Aplicativo desktop para baixar musica, baixar video e converter arquivos locais para MP3.
+Aplicativo desktop para Windows que pesquisa no YouTube, baixa audio ou video, organiza uma fila de downloads, toca musicas baixadas e converte arquivos locais para MP3.
 
-## O que o aplicativo faz
+## Nova versao 2.0.0
 
-- baixa musica do YouTube
-- baixa video do YouTube
+A versao 2.0 deixa o app mais simples de usar:
+
+- busca musicas direto pelo nome, artista ou link do YouTube
+- mostra resultados com imagem, titulo, canal e duracao quando disponivel
+- permite selecionar varios resultados e baixar em fila
+- mostra progresso por item
+- identifica musicas ja baixadas
+- toca musicas baixadas dentro do proprio app
+- possui biblioteca local de musicas
+- salva configuracoes em arquivo local
+- permite escolher quantidade de resultados: 10, 20, 30 ou 50
+- baixa somente o arquivo final, sem salvar imagem/capa separada
+- permite baixar audio em MP3/M4A e video em MP4/WEBM
 - converte arquivos locais para MP3
-- mostra barra de progresso e historico
-- permite escolher a pasta onde salvar os arquivos
+- inclui FFmpeg no instalador
+
+## Baixar e instalar
+
+Baixe a versao mais recente pela release:
+
+[ParaDeMulaDownloader-Setup-2.0.0.exe](https://github.com/roberth-silva-lab/parademula-downloader/releases/latest/download/ParaDeMulaDownloader-Setup-2.0.0.exe)
+
+Depois:
+
+1. execute o instalador
+2. avance na instalacao
+3. abra o app pelo atalho criado
+4. pesquise uma musica ou cole um link do YouTube
 
 ## Como usar
 
-Voce pode usar o `ParaDeMula Downloader` de 2 formas.
+### Buscar e baixar
 
-### Forma 1: baixar e instalar
+1. digite o nome da musica, artista ou cole um link do YouTube
+2. clique em `Pesquisar` ou pressione `Enter`
+3. selecione um ou mais resultados
+4. clique em `Baixar selecionadas`
+5. acompanhe a fila de downloads
 
-Se voce quer a forma mais simples de usar:
+### Tocar musicas baixadas
 
-1. baixe o instalador:
-   [ParaDeMulaDownloader-Setup.exe](https://github.com/roberth-silva-lab/parademula-downloader/releases/latest/download/ParaDeMulaDownloader-Setup.exe)
-2. execute o arquivo
-3. avance na instalacao
-4. abra o app pelo atalho criado automaticamente
+1. baixe uma musica em audio
+2. clique em `Tocar` quando ela aparecer como baixada
+3. use o player local para pausar, continuar ou parar
 
-### Forma 2: clonar o repositorio e preparar automaticamente
+### Configuracoes
 
-Se voce prefere baixar o projeto e deixar a configuracao automatica:
+Clique em `Configuracoes` para definir:
 
-1. clone o repositorio:
+- tipo padrao: audio ou video
+- formato de audio: MP3 ou M4A
+- formato de video: MP4 ou WEBM
+- quantidade de resultados da busca
+- pasta de musicas
+- pasta de videos
+- pasta de conversoes
+- conversao de arquivo local para MP3
 
-```powershell
-git clone https://github.com/roberth-silva-lab/parademula-downloader.git
+As configuracoes ficam salvas automaticamente.
+
+## Pastas padrao
+
+Na versao instalada, o app usa pastas do usuario por padrao:
+
+```text
+Musicas: C:\Users\SEU_USUARIO\Music\ParaDeMula Downloader\audios
+Videos:  C:\Users\SEU_USUARIO\Videos\ParaDeMula Downloader
+MP3:     C:\Users\SEU_USUARIO\Music\ParaDeMula Downloader\convertidos_mp3
 ```
-
-2. entre na pasta do projeto:
-
-```powershell
-cd parademula-downloader
-```
-
-3. execute o arquivo:
-
-```powershell
-Preparacao.bat
-```
-
-O `Preparacao.bat` tenta:
-
-- instalar Python
-- instalar FFmpeg
-- instalar as dependencias do projeto
-- criar um atalho na area de trabalho
-
-## Menu principal
-
-Ao abrir o aplicativo, voce vai encontrar 3 opcoes:
-
-- `Baixar musica`
-- `Baixar video`
-- `Converter para MP3`
-
-## Como baixar musica
-
-1. clique em `Baixar musica`
-2. cole o link do YouTube
-3. escolha o formato `MP3` ou `M4A`
-4. escolha a pasta de destino
-5. clique em `Baixar musica agora` ou pressione `Enter`
-
-![Baixando musica](./docs/images/apresentacao/baixando.png)
-
-## Como baixar video
-
-1. clique em `Baixar video`
-2. cole o link do YouTube
-3. escolha o formato `MP4` ou `WEBM`
-4. escolha a pasta de destino
-5. clique em `Baixar video agora` ou pressione `Enter`
-
-![Baixando video](./docs/images/apresentacao/baixarvideo.png)
-
-## Como converter arquivo para MP3
-
-1. clique em `Converter para MP3`
-2. clique em `Escolher arquivo`
-3. selecione um arquivo do computador
-4. escolha a pasta de destino
-5. clique em `Converter agora` ou pressione `Enter`
-
-![Convertendo arquivo](./docs/images/apresentacao/converterarquivo.png)
 
 ## Capturas de tela
+
+As imagens abaixo podem ser atualizadas com a interface da versao 2.0:
 
 ### Tela inicial
 
 ![Tela inicial](./docs/images/apresentacao/telainicial.png)
 
-### Abertura do aplicativo
+### Busca e fila
 
-![Abrindo o app](./docs/images/apresentacao/abrirapp.png)
+![Busca e fila](./docs/images/apresentacao/baixando.png)
 
-## Requisitos
+### Conversao
+
+![Conversao](./docs/images/apresentacao/converterarquivo.png)
+
+## Rodar pelo codigo
+
+Se quiser executar pelo codigo-fonte:
+
+```powershell
+git clone https://github.com/roberth-silva-lab/parademula-downloader.git
+cd parademula-downloader
+pip install -r requirements.txt
+python main.py
+```
+
+## Gerar o executavel e instalador
+
+Instale as dependencias de build:
+
+```powershell
+pip install -r requirements-build.txt
+```
+
+Gere a release:
+
+```powershell
+.\scripts\build_release.ps1
+```
+
+Arquivos gerados:
+
+```text
+dist\ParaDeMula Downloader\ParaDeMula Downloader.exe
+release\ParaDeMulaDownloader-Setup-2.0.0.exe
+```
+
+## Requisitos para desenvolvimento
 
 - Windows
 - Python 3.10 ou superior
-- FFmpeg
+- FFmpeg no PATH para desenvolvimento local
+- Inno Setup 6 para gerar o instalador
+
+O instalador final ja inclui FFmpeg.
 
 ## Estrutura principal
 
 ```text
-baixarmusica/
-├── docs/
-├── downloader_app/
-├── installer/
-├── scripts/
-├── main.py
-├── Preparacao.bat
-├── requirements.txt
-└── README.md
+parademula-downloader/
+|-- docs/
+|-- downloader_app/
+|-- installer/
+|-- scripts/
+|-- main.py
+|-- Preparacao.bat
+|-- requirements.txt
+|-- requirements-build.txt
+`-- README.md
 ```
